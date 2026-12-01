@@ -2,7 +2,7 @@
 @section('title', 'Phoenix Tours & Travels - Bus Search')
 @section('content')
     <!-- Page Loader (Shows on page load for 30 seconds) -->
-    <div id="initialPageLoader" class="initial-page-loader">
+    <div id="initialPageLoader" class="initial-page-loader" style="display:none;">
         <div class="loader-content">
             <div class="loader-logo">
                 <img src="{{ asset('frontend/img/logo1.png') }}" alt="Phoenix Tours" style="height: 80px;">
@@ -35,7 +35,7 @@
     </div>
 
     <!-- Main Content -->
-    <div id="mainContent" style="display: none;">
+    <div id="mainContent">
         <div class="breadcrumb-bar breadcrumb-bg-02 text-center">
             <div class="container">
                 <div class="row">
@@ -868,7 +868,7 @@ $(document).ready(function() {
         // Page Loader Functions
         function showPageLoader(show) {
             if (show) {
-                $('#pageLoader').fadeIn(300);
+                $('#resultCountText').text('Searching for buses...');
                 $('#busResults').hide();
                 $('#noResults').hide();
                 $('#paginationContainer').hide();
@@ -1160,10 +1160,8 @@ $(document).ready(function() {
         }, 500);
     }
 
-    // =============================================
-    // START THE INITIAL LOADER
-    // =============================================
-    startInitialLoader();
+        // Start the page immediately (no 30 second loader)
+    initializePage();
 });
 </script>
 

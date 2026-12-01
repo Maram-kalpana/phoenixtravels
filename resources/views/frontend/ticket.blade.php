@@ -135,21 +135,29 @@
 
                     <div class="text-center mt-4">
 
-                        <button
-                            type="button"
-                            id="printTicket"
-                            class="btn btn-primary me-2">
-                            Print Ticket
-                        </button>
+    <button
+        type="button"
+        id="printTicket"
+        class="btn btn-primary me-2">
+        Print Ticket
+    </button>
 
-                        <a
-                            href="{{ route('bus.list') }}"
-                            class="btn btn-outline-secondary">
-                            Book Another Bus
-                        </a>
+    <button
+        type="button"
+        id="cancelTicketBtn"
+        class="btn btn-danger me-2">
+        Cancel Ticket
+    </button>
 
-                    </div>
+    <a
+        href="{{ route('bus.list') }}"
+        class="btn btn-outline-secondary">
+        Book Another Bus
+    </a>
 
+    <div id="cancelResult" class="mt-4 text-start" style="display:none;"></div>
+
+</div>
                 </div>
 
                 <div
@@ -587,6 +595,75 @@ const journeyDate = parsedDate
 
         }
     );
+    /*
+     * ===== NEW: Cancel ticket =====
+     */
+    $('#cancelTicketBtn').on('click', function () {
+
+        if (!bookingData || !bookingData.tktNo) {
+            alert('Ticket number not found.');
+            return;
+        }
+
+        if (!confirm('Cancel ticket ' + bookingData.tktNo + '? This cannot be undone.')) {
+            return;
+        }
+
+        const $btn = $(this);
+        $btn.prop('disabled', true).text('Cancelling...');
+
+        $.ajax({
+            url: "{{ route('bus.cancel') }}",
+            type: 'POST',
+            data: {
+                _token: "{{ csrf_token() }}",
+                tktNo: bookingData.tktNo
+                // for a partial cancel add: seats: ['U1B']
+            },
+            success: function (response) {
+
+                console.log('Cancel response:', response);
+
+                if (!response.success) {
+                    alert(response.message || 'Cancellation failed.');
+                    $btn.prop('disabled', false).text('Cancel Ticket');
+                    return;
+                }
+
+                $('#ticketStatus')
+                    .removeClass('text-success')
+                    .addClass('text-danger')
+                    .text('CANCELLED');
+
+                $btn.text('Ticket Cancelled');
+
+                $('#cancelResult')
+                    .html(
+                        '<div class="alert alert-warning mb-2">' +
+                        'Cancellation processed. Full response from eTravos:' +
+                        '</div>' +
+                        '<pre class="bg-light p-3 border rounded" ' +
+                        'style="max-height:300px; overflow:auto;">' +
+                        escapeHtml(JSON.stringify(response.data || response, null, 2)) +
+                        '</pre>'
+                    )
+                    .show();
+            },
+            error: function (xhr) {
+
+                console.error('Cancel error:', xhr.responseJSON || xhr.responseText);
+
+                let msg = 'Unable to cancel the ticket.';
+
+                if (xhr.responseJSON && xhr.responseJSON.message) {
+                    msg = xhr.responseJSON.message;
+                }
+
+                alert(msg);
+                $btn.prop('disabled', false).text('Cancel Ticket');
+            }
+        });
+    });
 
 
     /*

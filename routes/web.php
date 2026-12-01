@@ -179,8 +179,7 @@ Route::post('/ticket', 'getTicketDetails')
         |--------------------------------------------------------------------------
         */
 
-        Route::post('/cancel', 'cancelBooking')
-            ->name('bus.cancel');
+       Route::post('/cancel', 'cancelTicket')->name('bus.cancel');
 
 });
 
